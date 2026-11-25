@@ -15,10 +15,12 @@ session and thirty minutes of rediscovering the project.
 
 ## What this is
 
-A deployable Next.js launchpad for a 6-day hackathon. Auth, database, and AI are
-**not** wired to real accounts yet — placeholders degrade gracefully so the app
-always boots. The product itself is built during the event; this repo is the
-scaffolding that should already be boring and working.
+**Settle** — photograph a Pakistani utility bill (LESCO, WAPDA, SNGPL, PTCL),
+get it explained in plain language, see why it changed versus last month, and
+learn how much to set aside before the due date.
+
+The app is deployable at all times. Auth and AI keys are optional: missing
+config degrades to a visible notice instead of a crash.
 
 ## Stack
 
@@ -44,18 +46,33 @@ Never report work as finished without running `npm run check`.
 
 ```
 src/app/                  routes (App Router)
-  page.tsx                landing / status
-  dashboard/              vertical slice: read + form + server action
-  ai-demo/                streaming AI client
+  page.tsx                landing
+  bills/                  list + upload; [id]/ is the bill card
+  api/bills/route.ts      POST image -> extract -> store -> { id }
+  api/bills/[id]/image    streams the stored original back
   api/health/route.ts     deploy smoke test
-  api/ai/route.ts         streaming completion endpoint
-src/components/ui/        design primitives (Button, Card, Input)
-src/lib/env.ts            all env reads live here
-src/lib/db.ts             pooled Postgres client, null when unconfigured
-src/lib/ai.ts             OpenAI-compatible streaming wrapper
-db/schema.sql             schema; run against a fresh database
-docs/                     SPEC, DEMO, PREP, COOKBOOK
+  dashboard/              leftover starter slice (notes) — delete when unused
+src/lib/bills/
+  types.ts                Extraction / Bill contracts
+  schema.ts               loose Zod shape for model output
+  normalize.ts            string/number/date coercion -> Extraction
+  extract.ts              the prompt + validate + one retry
+  insights.ts             plain-language summary, comparison, weekly set-aside
+  repo.ts                 SQL; maps numeric-as-string back to number
+db/schema.sql             bills, bill_lines
+scripts/list-models.mjs   which model ids does this key actually have?
 ```
+
+## Domain rules (do not regress these)
+
+- **Never invent a number.** Missing field → `null` → rendered as "—".
+- Amounts arrive as `"Rs. 12,345"`; `normalize.ts` strips to a number. `repo.ts`
+  converts Postgres `numeric` (a string!) back to a number.
+- Dates on Pakistani bills are DD/MM/YYYY; `normalize.ts` converts to ISO and
+  prefers day-first when ambiguous.
+- Extraction retries **once** with the validation error, then fails loudly with
+  a 422. A visible error beats a silently wrong amount on stage.
+- The "why it changed" section is arithmetic over columns, never model prose.
 
 ## Conventions
 
