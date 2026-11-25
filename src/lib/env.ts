@@ -10,11 +10,20 @@
  *    degrade politely, so the app still runs on a fresh clone.
  */
 
+function list(value: string | undefined): string[] {
+  return (value ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
 export const env = {
   databaseUrl: process.env.DATABASE_URL ?? "",
   aiApiKey: process.env.OPENAI_API_KEY ?? "",
   aiBaseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1",
   aiModel: process.env.AI_MODEL ?? "gpt-4o-mini",
+  /** Comma-separated models tried in order when the primary is overloaded. */
+  aiFallbacks: list(process.env.AI_MODEL_FALLBACKS),
 } as const;
 
 export const configured = {

@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Hackathon Starter",
-  description: "A deployable, database-ready, AI-ready Next.js launchpad.",
+  title: "Settle",
+  description: "Your bills, explained — in plain language, before they are due.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

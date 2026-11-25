@@ -125,3 +125,48 @@ That is the network the judge may use.
 | `params` is a Promise | Next 15+: `const { id } = await params` |
 | Action silently does nothing | It threw and you swallowed it. Log the error, return `{ ok: false }` |
 | Build passes, deploy fails | Env vars missing in the Vercel dashboard — build uses them at prerender time |
+
+## 7. Local Postgres in 30 seconds (no account)
+
+If podman or docker is available, skip the signup while you develop:
+
+```bash
+podman run -d --name settle-pg \
+  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=settle \
+  -p 5433:5432 docker.io/library/postgres:17-alpine
+
+podman exec -i settle-pg psql -U postgres -d settle < db/schema.sql
+```
+
+Then `DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5433/settle`.
+
+Reset between demos: `podman exec settle-pg psql -U postgres -d settle -c "truncate bills restart identity cascade;"`
+
+Keep the hosted database for the deployed app — a container is not a deploy target.
+
+## 8. Model fallbacks (why uploads survive a 503)
+
+Providers 503 under load routinely, and individual Gemini models get retired
+without much warning (`gemini-2.5-flash` is gone for new keys). Two defences:
+
+```
+AI_MODEL=gemini-3.6-flash
+AI_MODEL_FALLBACKS=gemini-3.5-flash,gemini-3.8-flash
+```
+
+`src/lib/ai.ts` tries each in order on 429/5xx and only gives up when the list
+is exhausted. Verify what your key actually has:
+
+```bash
+node scripts/list-models.mjs
+```
+
+Test extraction without touching the database:
+
+```bash
+npm run dev
+node scripts/try-extract.mjs samples/lesco-nov-2026.png
+```
+
+That prints parsed fields, the raw model text, latency and attempt count — the
+fastest loop for tuning the prompt.

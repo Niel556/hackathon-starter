@@ -15,7 +15,7 @@ export type ChatOptions = {
   temperature?: number;
   maxTokens?: number;
   signal?: AbortSignal;
-  /** Gemini: "low" | "medium" | "high". Ignored by providers that don't support it. */
+  /** Gemini: "minimal" | "low" | "medium" | "high". Ignored where unsupported. */
   reasoningEffort?: "minimal" | "low" | "medium" | "high";
 };
 
@@ -26,26 +26,87 @@ export class AiNotConfiguredError extends Error {
   }
 }
 
+export class AiRequestError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "AiRequestError";
+  }
+}
+
+/** Provider-side conditions worth retrying on another model. */
+const RETRYABLE = new Set([429, 500, 502, 503, 504]);
+
 function endpoint(path: string): string {
   return `${env.aiBaseUrl.replace(/\/+$/, "")}${path}`;
 }
 
-function headers(): HeadersInit {
-  return {
-    "content-type": "application/json",
-    authorization: `Bearer ${env.aiApiKey}`,
-  };
+/**
+ * Primary model first, then the configured fallbacks. Providers 503 under load
+ * routinely — during a live demo that must degrade, not fail.
+ */
+function modelChain(preferred?: string): string[] {
+  return [...new Set([preferred ?? env.aiModel, ...env.aiFallbacks].filter(Boolean))];
 }
 
-function requestBody(messages: ChatMessage[], options: ChatOptions, stream: boolean) {
+function requestBody(
+  messages: ChatMessage[],
+  options: ChatOptions,
+  model: string,
+  stream: boolean,
+) {
   return JSON.stringify({
-    model: options.model ?? env.aiModel,
+    model,
     messages,
     temperature: options.temperature ?? 0.2,
     max_tokens: options.maxTokens ?? 1500,
     stream,
     ...(options.reasoningEffort ? { reasoning_effort: options.reasoningEffort } : {}),
   });
+}
+
+async function postChat(
+  messages: ChatMessage[],
+  options: ChatOptions,
+  stream: boolean,
+): Promise<Response> {
+  if (!env.aiApiKey) throw new AiNotConfiguredError();
+
+  let lastError: unknown;
+
+  for (const model of modelChain(options.model)) {
+    let response: Response;
+    try {
+      response = await fetch(endpoint("/chat/completions"), {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${env.aiApiKey}`,
+        },
+        signal: options.signal,
+        body: requestBody(messages, options, model, stream),
+      });
+    } catch (cause) {
+      lastError = cause;
+      continue; // network blip — try the next model
+    }
+
+    if (response.ok && response.body) return response;
+
+    const detail = await response.text().catch(() => "");
+    const error = new AiRequestError(
+      response.status,
+      `AI request failed (${response.status}) [${model}]: ${detail.slice(0, 300)}`,
+    );
+    lastError = error;
+
+    if (!RETRYABLE.has(response.status)) throw error;
+    console.warn(`model ${model} unavailable (${response.status}), trying next`);
+  }
+
+  throw lastError instanceof Error ? lastError : new Error("No model available");
 }
 
 /** Build an image content part from raw bytes — the format every provider accepts. */
@@ -60,28 +121,13 @@ export function imagePart(bytes: Uint8Array, mime: string): ContentPart {
  * Streams a completion token-by-token. Works with any OpenAI-compatible API
  * (Gemini, OpenAI, Groq, Together, OpenRouter, Ollama, vLLM) — point
  * OPENAI_BASE_URL at it.
- *
- *   for await (const chunk of streamChat([{ role: "user", content: "hi" }])) {
- *     process.stdout.write(chunk);
- *   }
  */
 export async function* streamChat(
   messages: ChatMessage[],
   options: ChatOptions = {},
 ): AsyncGenerator<string> {
-  if (!env.aiApiKey) throw new AiNotConfiguredError();
-
-  const response = await fetch(endpoint("/chat/completions"), {
-    method: "POST",
-    headers: headers(),
-    signal: options.signal,
-    body: requestBody(messages, options, true),
-  });
-
-  if (!response.ok || !response.body) {
-    const detail = await response.text().catch(() => "");
-    throw new Error(`AI request failed (${response.status}): ${detail.slice(0, 300)}`);
-  }
+  const response = await postChat(messages, options, true);
+  if (!response.body) throw new Error("AI response had no body");
 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -115,20 +161,7 @@ export async function* streamChat(
 
 /** Non-streaming helper for the common "give me one answer" case. */
 export async function chat(messages: ChatMessage[], options: ChatOptions = {}): Promise<string> {
-  if (!env.aiApiKey) throw new AiNotConfiguredError();
-
-  const response = await fetch(endpoint("/chat/completions"), {
-    method: "POST",
-    headers: headers(),
-    signal: options.signal,
-    body: requestBody(messages, options, false),
-  });
-
-  if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    throw new Error(`AI request failed (${response.status}): ${detail.slice(0, 300)}`);
-  }
-
+  const response = await postChat(messages, options, false);
   const payload = await response.json();
   const content = payload?.choices?.[0]?.message?.content;
 

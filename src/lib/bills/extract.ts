@@ -25,6 +25,9 @@ Rules — follow them exactly:
   "Amount payable after due date" -> amount_after_due_date.
 - Arrears / previous balance are NOT part of amount_due unless the bill has
   added them into the total. Put them in arrears and also in lines.
+- If the bill prints a billing month (e.g. "Bill Month: OCT-2026") but no explicit
+  from/to reading dates, set period_start to the first day and period_end to the
+  last day of that month.
 - units_consumed: kWh for electricity, MMBTU (or HM3) for gas. Put the printed
   unit string in units_label.
 - unit_rate: the per-unit tariff actually applied, if the bill prints it.
@@ -82,7 +85,9 @@ export async function extractBill(
   let rawText = "";
 
   for (let attempt = 1; attempt <= 2; attempt += 1) {
-    rawText = await chat(messages, { maxTokens: 1500 });
+    // Gemini 3+ always thinks; thinking tokens count against max_tokens,
+    // so a tight budget truncates the JSON mid-array.
+    rawText = await chat(messages, { maxTokens: 4096, reasoningEffort: "low" });
 
     const json = extractJsonBlock(rawText);
     if (!json) {
@@ -129,7 +134,7 @@ export async function extractBill(
     };
   }
 
-  throw new ExtractionIncompleteError(`Could not read this document. ${lastError}`);
+  throw new ExtractionIncompleteError(`Could not read this document. ${lastError}`, rawText);
 }
 
 export { ExtractionIncompleteError };

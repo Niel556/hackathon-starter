@@ -7,9 +7,13 @@ import {
 } from "./types";
 
 export class ExtractionIncompleteError extends Error {
-  constructor(message: string) {
+  /** Whatever the model actually returned — the fastest way to debug a bad read. */
+  readonly rawText?: string;
+
+  constructor(message: string, rawText?: string) {
     super(message);
     this.name = "ExtractionIncompleteError";
+    this.rawText = rawText;
   }
 }
 

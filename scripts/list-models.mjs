@@ -38,12 +38,16 @@ const ids = (payload.data ?? payload.models ?? [])
   .filter(Boolean)
   .sort();
 
+// Gemini's OpenAI-compat layer lists ids as "models/gemini-…" but accepts the
+// bare name in chat requests. Compare on the bare form.
+const bare = (id) => id.replace(/^models\//, "");
+
 console.log(`\n${ids.length} models available at ${base}\n`);
 for (const id of ids) console.log(`  ${id}`);
 
 const current = process.env.AI_MODEL;
 if (current) {
-  const found = ids.includes(current);
+  const found = ids.some((id) => bare(id) === bare(current));
   console.log(
     found
       ? `\nAI_MODEL=${current} ✓ available`

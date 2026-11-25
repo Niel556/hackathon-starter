@@ -59,7 +59,11 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{bill.provider}</h1>
           <p className="text-xs text-zinc-500">
-            {bill.period_start ?? "—"} → {bill.period_end ?? "—"}
+            {bill.period_start && bill.period_end
+              ? `${bill.period_start} → ${bill.period_end}`
+              : bill.issue_date
+                ? `Issued ${bill.issue_date}`
+                : "Billing period not printed"}
             {bill.consumer_number ? ` · #${bill.consumer_number}` : ""}
           </p>
         </div>
