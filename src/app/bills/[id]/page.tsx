@@ -51,9 +51,14 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-12">
-      <Link href="/bills" className="text-sm text-zinc-500 hover:underline">
-        ← Your bills
-      </Link>
+      <div className="flex items-center justify-between">
+        <Link href="/bills" className="text-sm text-zinc-500 hover:underline">
+          ← Your bills
+        </Link>
+        <Link href="/overview" className="text-sm text-zinc-500 hover:underline">
+          Overview →
+        </Link>
+      </div>
 
       <header className="mt-4 flex flex-wrap items-baseline justify-between gap-3">
         <div>

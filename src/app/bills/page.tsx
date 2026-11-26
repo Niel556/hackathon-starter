@@ -14,9 +14,14 @@ export default async function BillsPage() {
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-14">
-      <Link href="/" className="text-sm text-zinc-500 hover:underline">
-        ← Home
-      </Link>
+      <div className="flex items-center justify-between">
+        <Link href="/" className="text-sm text-zinc-500 hover:underline">
+          ← Home
+        </Link>
+        <Link href="/overview" className="text-sm text-zinc-500 hover:underline">
+          Overview →
+        </Link>
+      </div>
 
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">Your bills</h1>
       <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">

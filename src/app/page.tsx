@@ -22,12 +22,14 @@ export default function Home() {
     <main className="mx-auto w-full max-w-3xl px-6 py-16">
       <header className="flex items-center justify-between">
         <span className="text-sm font-semibold tracking-tight">Settle</span>
-        <Link
-          href="/bills"
-          className="text-sm text-zinc-500 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
-        >
-          Your bills →
-        </Link>
+        <nav className="flex items-center gap-4 text-sm text-zinc-500">
+          <Link href="/overview" className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">
+            Overview
+          </Link>
+          <Link href="/bills" className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">
+            Your bills →
+          </Link>
+        </nav>
       </header>
 
       <h1 className="mt-16 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
