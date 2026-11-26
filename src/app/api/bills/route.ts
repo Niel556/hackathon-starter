@@ -2,6 +2,8 @@ import { AiNotConfiguredError } from "@/lib/ai";
 import { ExtractionIncompleteError, extractBill } from "@/lib/bills/extract";
 import { insertBill } from "@/lib/bills/repo";
 
+export const maxDuration = 60;
+
 /** 6 MB of base64 ≈ 4.5 MB of image — comfortably above a compressed phone photo. */
 const MAX_BASE64 = 6_000_000;
 

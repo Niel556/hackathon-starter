@@ -67,6 +67,15 @@ function requestBody(
   });
 }
 
+/** A hung provider connection must not hold a request open forever. */
+const ATTEMPT_TIMEOUT_MS = 20_000;
+const PASSES = 2;
+
+function attemptSignal(signal?: AbortSignal): AbortSignal {
+  const timeout = AbortSignal.timeout(ATTEMPT_TIMEOUT_MS);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
 async function postChat(
   messages: ChatMessage[],
   options: ChatOptions,
@@ -74,36 +83,47 @@ async function postChat(
 ): Promise<Response> {
   if (!env.aiApiKey) throw new AiNotConfiguredError();
 
+  const chain = modelChain(options.model);
   let lastError: unknown;
 
-  for (const model of modelChain(options.model)) {
-    let response: Response;
-    try {
-      response = await fetch(endpoint("/chat/completions"), {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${env.aiApiKey}`,
-        },
-        signal: options.signal,
-        body: requestBody(messages, options, model, stream),
-      });
-    } catch (cause) {
-      lastError = cause;
-      continue; // network blip — try the next model
+  // Two passes: overload is often momentary, so a second sweep a moment later
+  // rescues a request that would otherwise fail the user's upload.
+  for (let pass = 1; pass <= PASSES; pass += 1) {
+    for (const model of chain) {
+      try {
+        const response = await fetch(endpoint("/chat/completions"), {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${env.aiApiKey}`,
+          },
+          signal: attemptSignal(options.signal),
+          body: requestBody(messages, options, model, stream),
+        });
+
+        if (response.ok && response.body) return response;
+
+        const detail = await response.text().catch(() => "");
+        const error = new AiRequestError(
+          response.status,
+          `AI request failed (${response.status}) [${model}]: ${detail.slice(0, 300)}`,
+        );
+
+        // A bad key or unknown model will fail identically everywhere — stop.
+        if (!RETRYABLE.has(response.status)) throw error;
+
+        lastError = error;
+        console.warn(`model ${model} unavailable (${response.status}), trying next`);
+      } catch (cause) {
+        if (cause instanceof AiRequestError && !RETRYABLE.has(cause.status)) throw cause;
+        lastError = cause;
+        console.warn(
+          `model ${model} failed (${(cause as Error)?.name ?? "error"}), trying next`,
+        );
+      }
     }
 
-    if (response.ok && response.body) return response;
-
-    const detail = await response.text().catch(() => "");
-    const error = new AiRequestError(
-      response.status,
-      `AI request failed (${response.status}) [${model}]: ${detail.slice(0, 300)}`,
-    );
-    lastError = error;
-
-    if (!RETRYABLE.has(response.status)) throw error;
-    console.warn(`model ${model} unavailable (${response.status}), trying next`);
+    if (pass < PASSES) await new Promise((resolve) => setTimeout(resolve, 1200));
   }
 
   throw lastError instanceof Error ? lastError : new Error("No model available");

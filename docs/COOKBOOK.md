@@ -170,3 +170,37 @@ node scripts/try-extract.mjs samples/lesco-nov-2026.png
 
 That prints parsed fields, the raw model text, latency and attempt count — the
 fastest loop for tuning the prompt.
+
+## 9. Deploy to Vercel (one command, database included)
+
+Vercel can provision the database for you — no separate Supabase account:
+
+```bash
+npx vercel login
+npx vercel link --yes --project settle
+npx vercel integration add neon --name settle-db --billing-plan free_v3 \
+  -e production -e preview
+npx vercel env add OPENAI_API_KEY production
+npx vercel env add OPENAI_BASE_URL production
+npx vercel env add AI_MODEL production
+npx vercel env add AI_MODEL_FALLBACKS production
+DATABASE_URL="<pulled value>" node scripts/apply-schema.mjs
+npx vercel --prod
+```
+
+Then verify **on the deployed URL**, not locally:
+
+```bash
+curl -s https://your-app.vercel.app/api/health | jq
+```
+
+`"database": true, "ai": true` or you are not done.
+
+Gotchas that cost real time:
+
+- The Neon billing plan id is `free_v3`, not `free`.
+- Marketplace terms must be accepted in the browser once
+  (`integration_terms_acceptance_required`).
+- `vercel link` rewrites `.env.local` — it preserves your keys, but check.
+- Integration env vars are marked **sensitive**, so `vercel env pull` returns
+  `[SENSITIVE]` placeholders. Variables you add yourself can be pulled.

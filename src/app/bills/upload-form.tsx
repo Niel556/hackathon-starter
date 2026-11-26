@@ -44,10 +44,12 @@ export function UploadForm() {
       const dataUrl = await compress(file);
       setPhase("uploading");
 
+      // Never let the UI spin indefinitely if the provider stalls.
       const response = await fetch("/api/bills", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ image: dataUrl }),
+        signal: AbortSignal.timeout(90_000),
       });
 
       const payload = await response.json().catch(() => ({}));
@@ -60,9 +62,11 @@ export function UploadForm() {
       router.push(`/bills/${payload.id}`);
     } catch (cause) {
       setError(
-        cause instanceof Error
-          ? cause.message
-          : "Could not read that file. Try a JPEG or PNG photo.",
+        cause instanceof DOMException && cause.name === "TimeoutError"
+          ? "The reader took too long. Try again — it usually works on the second attempt."
+          : cause instanceof Error
+            ? cause.message
+            : "Could not read that file. Try a JPEG or PNG photo.",
       );
     } finally {
       setPhase("idle");
