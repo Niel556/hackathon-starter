@@ -47,6 +47,7 @@ Never report work as finished without running `npm run check`.
 ```
 src/app/                  routes (App Router)
   page.tsx                landing
+  overview/               monthly totals across utilities, usage, month-over-month change
   bills/                  list + upload; [id]/ is the bill card
   api/bills/route.ts      POST image -> extract -> store -> { id }
   api/bills/[id]/image    streams the stored original back
@@ -58,6 +59,7 @@ src/lib/bills/
   normalize.ts            string/number/date coercion -> Extraction
   extract.ts              the prompt + validate + one retry
   insights.ts             plain-language summary, comparison, weekly set-aside
+  monthly.ts              bills grouped by month: totals, usage, % change
   repo.ts                 SQL; maps numeric-as-string back to number
 db/schema.sql             bills, bill_lines
 scripts/list-models.mjs   which model ids does this key actually have?
