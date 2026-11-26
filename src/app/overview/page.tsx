@@ -17,6 +17,13 @@ function formatUnits(value: number | null, label: string | null): string | null 
   return `${rounded} ${label ?? "units"}`;
 }
 
+/** The calendar month before `month` (YYYY-MM), e.g. 2026-01 -> 2025-12. */
+function previousMonthKey(month: string): string {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const date = new Date(Date.UTC(year, monthNumber - 2, 1));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
 function Change({
   amount,
   percent,
@@ -39,12 +46,20 @@ function Change({
   );
 }
 
-function previousFor(month: MonthTotal | undefined, provider: string) {
+function providerIn(month: MonthTotal | undefined, provider: string) {
   return month?.providers.find((entry) => entry.provider === provider);
 }
 
-export default async function OverviewPage() {
-  const [months, all] = await Promise.all([monthlyTotals(12), overallStats()]);
+export default async function OverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ month?: string }>;
+}) {
+  const [months, all, params] = await Promise.all([
+    monthlyTotals(12),
+    overallStats(),
+    searchParams,
+  ]);
 
   if (months.length === 0) {
     return (
@@ -67,12 +82,33 @@ export default async function OverviewPage() {
     );
   }
 
-  const [latest, previous] = months;
-  const currency = latest.currency;
-  const totalDelta = previous ? latest.amount - previous.amount : null;
-  const totalPercent = previous ? percentChange(latest.amount, previous.amount) : null;
+  const requested = params.month;
+  const billCount = (month: MonthTotal) =>
+    month.providers.reduce((sum, entry) => sum + entry.bills, 0);
+  // Open on the month with the most bills: with sparse uploads, the newest
+  // month is often a single test bill while the interesting month sits behind.
+  // `months` is newest-first, so ties keep the newer month.
+  const defaultMonth = months.reduce((best, month) =>
+    billCount(month) > billCount(best) ? month : best,
+  );
 
-  const chart = [...months].reverse().slice(-6);
+  const selectedKey =
+    requested && months.some((month) => month.month === requested)
+      ? requested
+      : defaultMonth.month;
+
+  const selected = months.find((month) => month.month === selectedKey) ?? months[0];
+  const beforeKey = previousMonthKey(selectedKey);
+  const before = months.find((month) => month.month === beforeKey);
+
+  const currency = selected.currency;
+  const totalDelta = before ? selected.amount - before.amount : null;
+  const totalPercent = before ? percentChange(selected.amount, before.amount) : null;
+
+  const chart = months
+    .filter((month) => month.month <= selectedKey)
+    .slice(0, 6)
+    .reverse();
   const chartMax = Math.max(...chart.map((month) => month.amount), 1);
   // Two Septembers in one chart would otherwise read as the same month.
   const chartSpansYears =
@@ -91,21 +127,44 @@ export default async function OverviewPage() {
 
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">Your month</h1>
       <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-        {latest.label} · {latest.providers.length}{" "}
-        {latest.providers.length === 1 ? "utility" : "utilities"}
+        {selected.label} · {selected.providers.length}{" "}
+        {selected.providers.length === 1 ? "utility" : "utilities"}
       </p>
+
+      {months.length > 1 ? (
+        <nav className="mt-5 flex flex-wrap gap-2">
+          {months.map((month) => (
+            <Link
+              key={month.month}
+              href={`/overview?month=${month.month}`}
+              className={
+                month.month === selectedKey
+                  ? "rounded-full bg-zinc-900 px-3 py-1 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
+                  : "rounded-full border border-zinc-300 px-3 py-1 text-xs text-zinc-600 transition-colors hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-zinc-500"
+              }
+            >
+              {month.label}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
 
       <section className="mt-8 rounded-xl border border-zinc-200 p-6 dark:border-zinc-800">
         <p className="text-xs uppercase tracking-wider text-zinc-500">
           Total across all utilities
         </p>
         <p className="mt-1 text-4xl font-semibold tabular-nums">
-          {formatMoney(latest.amount, currency)}
+          {formatMoney(selected.amount, currency)}
         </p>
-        {previous ? (
+        {before ? (
           <p className="mt-2 text-sm">
             <Change amount={totalDelta ?? 0} percent={totalPercent} currency={currency} />{" "}
-            <span className="text-zinc-500">vs {previous.label}</span>
+            <span className="text-zinc-500">vs {before.label}</span>
+          </p>
+        ) : months.length > 1 ? (
+          <p className="mt-2 text-sm text-zinc-500">
+            No {monthLabel(beforeKey)} bills on record, so there is nothing to compare
+            against.
           </p>
         ) : (
           <p className="mt-2 text-sm text-zinc-500">
@@ -119,20 +178,20 @@ export default async function OverviewPage() {
           Where it went
         </h2>
         <ul className="mt-3 divide-y divide-zinc-200 dark:divide-zinc-800">
-          {latest.providers.map((entry) => {
-            const before = previousFor(previous, entry.provider);
-            const amountDelta = before ? entry.amount - before.amount : null;
-            const amountPercent = before ? percentChange(entry.amount, before.amount) : null;
+          {selected.providers.map((entry) => {
+            const prior = providerIn(before, entry.provider);
+            const amountDelta = prior ? entry.amount - prior.amount : null;
+            const amountPercent = prior ? percentChange(entry.amount, prior.amount) : null;
             const share =
-              latest.amount > 0 ? Math.round((entry.amount / latest.amount) * 100) : 0;
+              selected.amount > 0 ? Math.round((entry.amount / selected.amount) * 100) : 0;
 
             const units = formatUnits(entry.units, entry.unitsLabel);
-            const beforeUnits = before?.units ?? null;
+            const priorUnits = prior?.units ?? null;
             const unitsDelta =
-              entry.units !== null && beforeUnits !== null ? entry.units - beforeUnits : null;
+              entry.units !== null && priorUnits !== null ? entry.units - priorUnits : null;
             const unitsPercent =
-              entry.units !== null && beforeUnits !== null
-                ? percentChange(entry.units, beforeUnits)
+              entry.units !== null && priorUnits !== null
+                ? percentChange(entry.units, priorUnits)
                 : null;
 
             return (
@@ -152,7 +211,9 @@ export default async function OverviewPage() {
                 </div>
                 <p className="mt-1 text-xs text-zinc-500">
                   {amountDelta === null ? (
-                    "New this month"
+                    before
+                      ? `No ${entry.provider} bill in ${before.label}`
+                      : `No earlier ${entry.provider} bill to compare`
                   ) : (
                     <>
                       <Change
@@ -160,7 +221,7 @@ export default async function OverviewPage() {
                         percent={amountPercent}
                         currency={currency}
                       />{" "}
-                      vs {previous?.label}
+                      vs {before?.label}
                     </>
                   )}
                   {unitsDelta !== null && Math.abs(unitsDelta) >= 0.01 ? (
@@ -185,12 +246,12 @@ export default async function OverviewPage() {
           <div className="mt-4 flex h-40 items-end gap-2">
             {chart.map((month) => {
               const height = Math.max(4, (month.amount / chartMax) * 100);
-              const isLatest = month.month === latest.month;
+              const isSelected = month.month === selectedKey;
               return (
                 <div key={month.month} className="flex flex-1 flex-col items-center gap-2">
                   <div
                     className={
-                      isLatest
+                      isSelected
                         ? "w-full rounded-t bg-blue-600"
                         : "w-full rounded-t bg-zinc-300 dark:bg-zinc-700"
                     }
