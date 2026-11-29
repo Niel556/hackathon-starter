@@ -87,9 +87,9 @@ export default async function OverviewPage({
       <>
         <SiteHeader current="overview" />
         <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-8">
-          <h1 className="text-2xl font-semibold tracking-tight">Your month</h1>
-          <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-line px-6 py-14 text-center">
-            <span className="grid size-11 place-items-center rounded-full bg-accent-soft text-accent">
+          <h1 className="font-display text-3xl tracking-tight">Your month</h1>
+          <div className="mt-6 flex flex-col items-center border border-dashed border-line px-6 py-14 text-center">
+            <span className="grid size-10 place-items-center border border-line text-accent">
               <ReceiptText className="size-5" aria-hidden />
             </span>
             <p className="mt-3 font-medium">No bills yet</p>
@@ -99,7 +99,7 @@ export default async function OverviewPage({
             </p>
             <Link
               href="/bills"
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90"
+              className="mt-4 inline-flex items-center gap-2 rounded-sm bg-accent px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-on-accent transition-colors hover:bg-foreground"
             >
               Add a bill
               <ArrowRight className="size-4" aria-hidden />
@@ -150,7 +150,7 @@ export default async function OverviewPage({
       <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Your month</h1>
+            <h1 className="font-display text-3xl tracking-tight">Your month</h1>
             <p className="mt-1 text-sm text-muted">
               {selected.label} · {selected.providers.length}{" "}
               {selected.providers.length === 1 ? "utility" : "utilities"}
@@ -177,8 +177,8 @@ export default async function OverviewPage({
                 aria-current={month.month === selectedKey ? "page" : undefined}
                 className={
                   month.month === selectedKey
-                    ? "shrink-0 rounded-full bg-foreground px-3.5 py-1.5 text-xs font-medium text-background"
-                    : "shrink-0 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs text-muted transition-colors hover:border-accent/40 hover:text-foreground"
+                    ? "shrink-0 bg-foreground px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-background"
+                    : "shrink-0 border border-line bg-surface px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted transition-colors hover:border-accent/40 hover:text-foreground"
                 }
               >
                 {month.label}
@@ -188,11 +188,11 @@ export default async function OverviewPage({
         ) : null}
 
         <section className="mt-6 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-line bg-surface p-5 sm:col-span-2">
-            <p className="text-xs uppercase tracking-wider text-muted">
+          <div className="border border-line bg-surface p-5 sm:col-span-2">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
               Total across all utilities
             </p>
-            <p className="mt-1 text-4xl font-semibold tabular-nums tracking-tight">
+            <p className="mt-1 font-display text-5xl leading-none tabular-nums tracking-tight">
               {formatMoney(selected.amount, currency)}
             </p>
             {before ? (
@@ -216,9 +216,9 @@ export default async function OverviewPage({
             )}
           </div>
 
-          <div className="rounded-2xl border border-line bg-surface p-5">
-            <p className="text-xs uppercase tracking-wider text-muted">Bills this month</p>
-            <p className="mt-1 text-4xl font-semibold tabular-nums tracking-tight">
+          <div className="border border-line bg-surface p-5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Bills this month</p>
+            <p className="mt-1 font-display text-5xl leading-none tabular-nums tracking-tight">
               {billTotal}
             </p>
             <p className="mt-1.5 text-sm text-muted">
@@ -256,22 +256,22 @@ export default async function OverviewPage({
                   : null;
 
               return (
-                <li key={entry.provider} className="rounded-xl border border-line bg-surface p-4">
+                <li key={entry.provider} className="border border-line bg-surface p-4">
                   <div className="flex items-center justify-between gap-2">
                     <ProviderBadge provider={entry.provider} />
                     <span className="text-xs tabular-nums text-muted">{share}%</span>
                   </div>
 
-                  <p className="mt-3 text-2xl font-semibold tabular-nums tracking-tight">
+                  <p className="mt-3 font-display text-3xl leading-none tabular-nums tracking-tight">
                     {formatMoney(entry.amount, currency)}
                   </p>
 
                   <div
-                    className="mt-2 h-1.5 overflow-hidden rounded-full bg-line"
+                    className="mt-2 h-1.5 overflow-hidden bg-line"
                     role="presentation"
                   >
                     <div
-                      className="h-full rounded-full bg-accent"
+                      className="h-full bg-accent"
                       style={{ width: `${Math.max(share, 2)}%` }}
                     />
                   </div>
@@ -307,7 +307,7 @@ export default async function OverviewPage({
         </section>
 
         {chart.length > 1 ? (
-          <section className="mt-8 rounded-2xl border border-line bg-surface p-5">
+          <section className="mt-8 border border-line bg-surface p-5">
             <div className="flex items-baseline justify-between">
               <h2 className="text-xs font-medium uppercase tracking-wider text-muted">
                 Monthly totals
@@ -333,8 +333,8 @@ export default async function OverviewPage({
                       <div
                         className={
                           isSelected
-                            ? "w-full rounded-t bg-accent"
-                            : "w-full rounded-t bg-line"
+                            ? "w-full bg-accent"
+                            : "w-full bg-muted/30"
                         }
                         style={{ height: `${height}%` }}
                       />
@@ -350,9 +350,9 @@ export default async function OverviewPage({
           </section>
         ) : null}
 
-        <section className="mt-8 rounded-2xl border border-line bg-surface p-5">
+        <section className="mt-8 border border-line bg-surface p-5">
           <div className="flex items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
+            <span className="grid size-9 shrink-0 place-items-center border border-line text-accent">
               <CalendarRange className="size-4" aria-hidden />
             </span>
             <div>

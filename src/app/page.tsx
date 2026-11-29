@@ -33,23 +33,36 @@ const steps = [
 function MockBill() {
   return (
     <div className="relative mx-auto w-full max-w-sm">
-      <div className="absolute -inset-3 rounded-3xl bg-accent-soft" aria-hidden />
-      <div className="relative rounded-2xl border border-line bg-surface p-5 shadow-sm">
+      <div className="relative border border-line bg-surface px-5 py-5 shadow-[6px_6px_0_0_var(--accent-soft)]">
+        {/* A stamp, because the bill has been read — not a floating gradient card. */}
+        <span
+          className="absolute -right-3 -top-3 -rotate-6 border-2 border-danger px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-danger opacity-80"
+          aria-hidden
+        >
+          Read
+        </span>
+
         <div className="flex items-center justify-between">
           <ProviderBadge provider="LESCO" />
-          <span className="text-xs text-muted">November 2026</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+            Nov 2026
+          </span>
         </div>
 
-        <p className="mt-5 text-[11px] uppercase tracking-wider text-muted">You owe</p>
-        <p className="mt-0.5 text-4xl font-semibold tabular-nums tracking-tight">
-          Rs 21,300
-        </p>
-        <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-          <CalendarClock className="size-3.5" aria-hidden />
-          Due in 24 days · 20 Dec 2026
-        </p>
+        <div className="mt-4 border-t border-dashed border-line pt-4">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+            Amount due
+          </p>
+          <p className="font-display text-4xl leading-none tracking-tight">
+            Rs 21,300
+          </p>
+          <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
+            <CalendarClock className="size-3.5" aria-hidden />
+            Due in 24 days · 20 Dec 2026
+          </p>
+        </div>
 
-        <div className="mt-4 rounded-xl bg-accent-soft p-3.5">
+        <div className="mt-4 border-l-2 border-accent bg-accent-soft py-2 pl-3 pr-2">
           <p className="flex items-center gap-2 text-sm font-semibold text-accent">
             <Wallet className="size-4" aria-hidden />
             Set aside Rs 5,325 a week
@@ -57,13 +70,19 @@ function MockBill() {
           <p className="mt-0.5 pl-6 text-xs text-muted">for the next 4 weeks</p>
         </div>
 
-        <div className="mt-4 border-t border-line pt-3.5">
-          <p className="text-xs font-medium">Why it changed</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            <span className="font-medium text-warn">Rs 2,848 (15%) more</span> than October.
-            Usage rose 14% (56 kWh); taxes and fixed charges added Rs 411.
+        <div className="mt-4 border-t border-line pt-3">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+            Why it changed
+          </p>
+          <p className="mt-1.5 text-xs leading-relaxed">
+            <span className="font-medium text-warn">Rs 2,848 (15%) more</span> than
+            October. Usage rose 14% (56 kWh); taxes and fixed charges added Rs 411.
           </p>
         </div>
+
+        <p className="mt-4 border-t border-dashed border-line pt-2 text-center font-mono text-[9px] uppercase tracking-[0.2em] text-muted">
+          Settle · read from a photo
+        </p>
       </div>
     </div>
   );
@@ -75,48 +94,44 @@ export default function Home() {
       <SiteHeader />
 
       <main className="flex-1">
-        <section className="relative overflow-hidden border-b border-line">
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-[460px] bg-[radial-gradient(60%_100%_at_50%_0%,var(--accent-soft),transparent)]"
-            aria-hidden
-          />
-          <div className="relative mx-auto grid w-full max-w-4xl gap-12 px-5 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
+        <section className="border-b border-line">
+          <div className="paper-rules mx-auto grid w-full max-w-4xl gap-12 px-5 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-muted">
-                <span className="size-1.5 rounded-full bg-accent" aria-hidden />
+              <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                <span className="h-px w-6 bg-accent" aria-hidden />
                 LESCO · WAPDA · SNGPL · PTCL
               </p>
 
-              <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
+              <h1 className="mt-5 font-display text-5xl leading-[1.02] tracking-tight sm:text-6xl">
                 Your bills,
                 <br />
-                <span className="text-accent">explained.</span>
+                <span className="italic text-accent">explained.</span>
               </h1>
 
-              <p className="mt-4 max-w-md text-base leading-relaxed text-muted sm:text-lg">
+              <p className="mt-5 max-w-md text-base leading-relaxed text-muted sm:text-lg">
                 Photograph a utility bill. Settle tells you what you owe, why it
                 changed since last month, and how much to set aside before the due
                 date.
               </p>
 
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link
                   href="/bills"
-                  className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90"
+                  className="inline-flex items-center gap-2 rounded-sm bg-accent px-5 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-on-accent transition-colors hover:bg-foreground"
                 >
                   Add your first bill
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
                 <Link
                   href="/overview"
-                  className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-5 py-2.5 text-sm font-medium transition-colors hover:border-accent/40"
+                  className="inline-flex items-center gap-1.5 border-b border-line pb-0.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted transition-colors hover:border-foreground hover:text-foreground"
                 >
                   See your month
                 </Link>
               </div>
 
-              <p className="mt-3 text-xs text-muted">
-                No sign-up. A phone photo is enough.
+              <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                No sign-up · a phone photo is enough
               </p>
             </div>
 
@@ -125,39 +140,36 @@ export default function Home() {
         </section>
 
         <section className="mx-auto w-full max-w-4xl px-5 py-14">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-muted">
+          <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
             How it works
           </h2>
-          <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+          <ol className="mt-5 grid gap-x-6 gap-y-8 sm:grid-cols-3">
             {steps.map((step, index) => (
-              <li
-                key={step.title}
-                className="rounded-xl border border-line bg-surface p-5"
-              >
+              <li key={step.title} className="border-t-2 border-foreground/80 pt-4">
                 <div className="flex items-center justify-between">
-                  <span className="grid size-9 place-items-center rounded-lg bg-accent-soft text-accent">
-                    <step.icon className="size-5" aria-hidden />
+                  <step.icon className="size-4 text-accent" aria-hidden />
+                  <span className="font-mono text-[10px] tracking-[0.14em] text-muted">
+                    0{index + 1}
                   </span>
-                  <span className="font-mono text-xs text-muted">0{index + 1}</span>
                 </div>
-                <p className="mt-4 font-medium">{step.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-muted">{step.body}</p>
+                <p className="mt-3 font-display text-lg leading-tight">{step.title}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.body}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="mx-auto w-full max-w-4xl px-5 pb-16">
-          <div className="flex flex-col items-start justify-between gap-5 rounded-2xl border border-line bg-surface p-6 sm:flex-row sm:items-center">
+        <section className="border-y border-line">
+          <div className="mx-auto flex w-full max-w-4xl flex-col items-start justify-between gap-5 px-5 py-8 sm:flex-row sm:items-center">
             <div>
-              <p className="font-medium">Your next bill is already on its way.</p>
+              <p className="font-display text-xl">Your next bill is already on its way.</p>
               <p className="mt-1 text-sm text-muted">
                 Add it now and Settle will show you what to put aside each week.
               </p>
             </div>
             <Link
               href="/bills"
-              className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90"
+              className="inline-flex shrink-0 items-center gap-2 rounded-sm border border-accent px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] text-accent transition-colors hover:bg-accent hover:text-on-accent"
             >
               Add a bill
               <ArrowRight className="size-4" aria-hidden />
@@ -167,7 +179,7 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center gap-x-4 gap-y-2 px-5 py-6 text-xs text-muted">
+        <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center gap-x-4 gap-y-2 px-5 py-6 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
           <span className="inline-flex items-center gap-1.5">
             <span
               className={
@@ -189,7 +201,9 @@ export default function Home() {
           <Link href="/api/health" className="hover:text-foreground hover:underline">
             /api/health
           </Link>
-          <span className="ml-auto">Built for Pakistani utility bills.</span>
+          <span className="ml-auto normal-case tracking-normal">
+            Built for Pakistani utility bills.
+          </span>
         </div>
       </footer>
     </>

@@ -148,14 +148,14 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
           <div className="flex flex-wrap items-center gap-2">
             <ProviderBadge provider={bill.provider} />
             {bill.confidence < 0.6 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-medium text-warn">
+              <span className="inline-flex items-center gap-1.5 border border-warn/30 bg-warn-soft px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-warn">
                 <AlertTriangle className="size-3" aria-hidden />
                 Check against the original
               </span>
             ) : null}
           </div>
 
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight">
+          <h1 className="mt-3 font-display text-3xl tracking-tight">
             {bill.provider} bill
           </h1>
           <p className="mt-1 text-sm text-muted">
@@ -169,9 +169,9 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
         </header>
 
         <section className="mt-6 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl border border-line bg-surface p-5">
-            <p className="text-xs uppercase tracking-wider text-muted">You owe</p>
-            <p className="mt-1 text-4xl font-semibold tabular-nums tracking-tight">
+          <div className="border border-line bg-surface p-5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">You owe</p>
+            <p className="mt-1 font-display text-5xl leading-none tabular-nums tracking-tight">
               {formatMoney(bill.amount_due, bill.currency)}
             </p>
             <p
@@ -191,11 +191,11 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
             ) : null}
           </div>
 
-          <div className="rounded-2xl border border-accent/20 bg-accent-soft p-5">
-            <p className="text-xs uppercase tracking-wider text-muted">Set aside</p>
+          <div className="border border-accent/30 border-l-2 border-l-accent bg-accent-soft p-5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Set aside</p>
             {perWeek !== null ? (
               <>
-                <p className="mt-1 text-4xl font-semibold tabular-nums tracking-tight text-accent">
+                <p className="mt-1 font-display text-5xl leading-none tabular-nums tracking-tight text-accent">
                   {formatMoney(perWeek, bill.currency)}
                 </p>
                 <p className="mt-1.5 text-sm text-muted">
@@ -213,8 +213,8 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
         {facts.length > 0 ? (
           <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {facts.map((fact) => (
-              <div key={fact.label} className="rounded-xl border border-line bg-surface p-3.5">
-                <dt className="text-[11px] uppercase tracking-wider text-muted">
+              <div key={fact.label} className="border border-line bg-surface p-3.5">
+                <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
                   {fact.label}
                 </dt>
                 <dd className="mt-0.5 text-sm font-medium tabular-nums">{fact.value}</dd>
@@ -224,17 +224,17 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
         ) : null}
 
         <section className="mt-8">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-muted">
+          <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
             What this bill says
           </h2>
-          <div className="mt-3 rounded-xl border border-line bg-surface p-5">
+          <div className="mt-3 border border-line bg-surface p-5">
             <InsightList items={summary} />
           </div>
         </section>
 
         {previous ? (
-          <section className="mt-8 rounded-2xl border border-accent/20 bg-accent-soft p-5">
-            <h2 className="text-xs font-medium uppercase tracking-wider text-accent">
+          <section className="mt-8 border border-accent/30 border-l-2 border-l-accent bg-accent-soft p-5">
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
               Why it changed
             </h2>
             <p className="mt-1 text-xs text-muted">
@@ -247,7 +247,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
             </div>
           </section>
         ) : (
-          <div className="mt-8 flex items-start gap-2.5 rounded-xl border border-dashed border-line p-4 text-sm text-muted">
+          <div className="mt-8 flex items-start gap-2.5 border border-dashed border-line p-4 text-sm text-muted">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
             <p>
               Add last month&apos;s {bill.provider} bill to see why this one changed.
@@ -257,21 +257,24 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
 
         {bill.lines.length > 0 ? (
           <section className="mt-8">
-            <h2 className="text-xs font-medium uppercase tracking-wider text-muted">
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
               Charges on the bill
             </h2>
-            <div className="mt-3 overflow-hidden rounded-xl border border-line bg-surface">
+            <div className="mt-3 overflow-hidden border border-line bg-surface">
               <table className="w-full text-sm">
                 <tbody className="divide-y divide-line">
                   {bill.lines.map((line, index) => (
                     <tr key={index}>
-                      <td className="py-2.5 pl-4 pr-3">
-                        <span className="break-words-safe">{line.label}</span>
-                        <span className="ml-2 rounded bg-background px-1.5 py-0.5 align-middle text-[10px] uppercase tracking-wide text-muted">
-                          {categoryLabel[line.category] ?? line.category}
+                      <td className="w-full py-2.5 pl-4 pr-3">
+                        <span className="flex items-baseline gap-2">
+                          <span className="break-words-safe">{line.label}</span>
+                          <span className="shrink-0 bg-background px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-muted">
+                            {categoryLabel[line.category] ?? line.category}
+                          </span>
+                          <span className="leader-rule" aria-hidden />
                         </span>
                       </td>
-                      <td className="py-2.5 pr-4 text-right tabular-nums">
+                      <td className="whitespace-nowrap py-2.5 pr-4 text-right tabular-nums">
                         {formatMoney(line.amount, bill.currency)}
                       </td>
                     </tr>
@@ -296,7 +299,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
 
         <section className="mt-8">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-xs font-medium uppercase tracking-wider text-muted">
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
               Original
             </h2>
             <a
@@ -312,7 +315,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
             href={`/api/bills/${bill.id}/image`}
             target="_blank"
             rel="noreferrer"
-            className="mt-3 block overflow-hidden rounded-xl border border-line bg-surface"
+            className="mt-3 block overflow-hidden border border-line bg-surface"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

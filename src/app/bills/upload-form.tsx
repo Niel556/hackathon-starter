@@ -103,7 +103,7 @@ export function UploadForm() {
           if (!busy) void handleFile(event.dataTransfer.files?.[0]);
         }}
         className={cn(
-          "flex min-h-44 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors",
+          "flex min-h-44 cursor-pointer flex-col items-center justify-center gap-2.5 border-2 border-dashed px-6 py-8 text-center transition-colors",
           busy
             ? "cursor-wait border-line bg-surface"
             : dragging
@@ -113,23 +113,23 @@ export function UploadForm() {
       >
         {busy ? (
           <>
-            <span className="grid size-11 place-items-center rounded-full bg-accent-soft text-accent">
+            <span className="grid size-10 place-items-center border border-accent/30 bg-accent-soft text-accent">
               <ScanLine className="size-5 animate-pulse" aria-hidden />
             </span>
             <span className="font-medium">
               {phase === "reading" ? "Preparing the photo…" : "Reading the bill…"}
             </span>
             <span className="text-xs text-muted">usually 3–8 seconds</span>
-            <span className="mt-1 h-1 w-40 overflow-hidden rounded-full bg-line">
-              <span className="block h-full w-1/2 animate-pulse rounded-full bg-accent" />
+            <span className="mt-1 h-1 w-40 overflow-hidden bg-line">
+              <span className="block h-full w-1/2 animate-pulse bg-accent" />
             </span>
           </>
         ) : (
           <>
-            <span className="grid size-11 place-items-center rounded-full bg-accent-soft text-accent">
+            <span className="grid size-10 place-items-center border border-accent/30 bg-accent-soft text-accent">
               <Camera className="size-5" aria-hidden />
             </span>
-            <span className="font-medium">Add a bill</span>
+            <span className="font-display text-xl">Add a bill</span>
             <span className="text-sm text-muted">
               Drop a photo here, or tap to take one
             </span>
@@ -148,7 +148,7 @@ export function UploadForm() {
       {error ? (
         <div
           role="alert"
-          className="mt-3 flex items-start gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3.5 text-sm text-danger"
+          className="mt-3 flex items-start gap-2.5 border border-danger/30 bg-danger-soft p-3.5 text-sm text-danger"
         >
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <div className="flex-1">

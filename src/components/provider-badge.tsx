@@ -1,14 +1,14 @@
 import { cn } from "@/lib/utils";
 
 const dot: Record<string, string> = {
-  LESCO: "bg-amber-500",
-  WAPDA: "bg-sky-500",
-  SNGPL: "bg-blue-500",
-  PTCL: "bg-emerald-500",
+  LESCO: "bg-amber-600",
+  WAPDA: "bg-sky-700",
+  SNGPL: "bg-blue-700",
+  PTCL: "bg-emerald-700",
 };
 
 export function providerDot(provider: string): string {
-  return dot[provider] ?? "bg-zinc-400";
+  return dot[provider] ?? "bg-zinc-500";
 }
 
 export function ProviderBadge({
@@ -21,7 +21,7 @@ export function ProviderBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1.5 border border-line bg-surface px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em]",
         className,
       )}
     >

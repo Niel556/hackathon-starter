@@ -1,74 +1,100 @@
-# Hackathon Starter
+# Settle
 
-A deployable Next.js launchpad for a 6-day hackathon. The point is that on day
-one, **nothing is left to set up** — only the product.
+**Photograph a Pakistani utility bill. Find out what it means — and whether you
+should worry.**
 
-- **Next.js 16** (App Router, Turbopack) + React 19 + TypeScript
-- **Tailwind CSS v4**, hand-written UI primitives in `src/components/ui`
-- **Postgres** via `postgres.js`, pooled and hot-reload safe
-- **AI** via any OpenAI-compatible endpoint, streamed token by token
-- **CI** that runs typecheck + lint + build on every push
+> Your bills, *explained.*
 
-Everything is optional: with no `.env.local` the app still boots and tells you
-what is unconfigured instead of crashing.
+## The problem
 
-## Quickstart
+A utility bill lands — LESCO, WAPDA, SNGPL, PTCL, call them what you will. The
+number is different from last month, but nobody explains *why*, and nobody helps
+you decide what to set aside before the due date arrives. So the amount shows up
+as a surprise, people pay it resentfully, and the anxiety isn't "I can't read
+the bill" — it's "I don't know what changed, and I don't know if I'll have the
+money when it's due."
+
+## The product
+
+Settle is deliberately a **bill-reading and bill-comparison** app, not a budgeting
+app.
+
+1. **Photograph it.** A phone photo of any of the four Pakistani providers is
+   enough.
+2. **Read it.** The bill is turned into structured fields — amount due, due date,
+   billing period, units used, unit rate, fixed charges, taxes, arrears — with a
+   confidence score attached.
+3. **Explain it.** Plain language about what the bill is asking for.
+4. **Compare.** Add last month's bill. The "why it changed" section is *arithmetic*
+   over stored numbers, so it can never hallucinate.
+
+The last step is the product. Two bills from the same provider unlock the
+month-over-month view.
+
+## Screenshot
+
+![The Settle bill card: amount due, set-aside figure, and the comparison](docs/screenshot.png)
+
+## Live demo
+
+- **https://settle-iota-umber.vercel.app**
+- Health check: <https://settle-iota-umber.vercel.app/api/health> →
+  `{"configured":{"database":true,"ai":true}}`
+
+## How it works
+
+- **Next.js 16** (App Router) + React 19 + TypeScript
+- **Tailwind CSS v4** with semantic design tokens (light/dark via
+  `prefers-color-scheme`)
+- **Postgres** via `postgres.js` (Neon in production, a local podman container in
+  dev)
+- **Google Gemini** via its OpenAI-compatible endpoint, with model fallbacks and
+  per-attempt timeouts
+- **Zod** for validation; extraction retries once, then fails loudly
+
+The one design decision worth talking about: **the "why did it change" section is
+computed arithmetic, not AI prose.** Every number it shows was summed out of the
+stored columns, so nothing on stage can come out wrong.
+
+## Run locally
 
 ```bash
 npm install
-cp .env.example .env.local   # optional, fill in what you need
-npm run dev                  # http://localhost:3000
+cp .env.example .env.local   # optional — fill in DATABASE_URL + AI key to use the full flow
+npm run dev
 ```
 
-Check what's wired:
+Then start the local database and check the stack:
+
+```bash
+podman start settle-pg
+npm run dev        # http://localhost:3000
+```
+
+Verify the deployment shape before judging:
 
 ```bash
 curl -s localhost:3000/api/health | jq
 ```
-
-## What's inside
-
-| Route | What it demonstrates |
-|---|---|
-| `/` | Status page: which services are configured |
-| `/dashboard` | **The vertical slice** — read + form + Server Action + revalidation |
-| `/ai-demo` | Streaming completion, client to server to provider |
-| `/api/health` | Deploy smoke test |
-| `/api/ai` | Streaming AI endpoint |
-
-Copy `/dashboard` for every new feature. That shape — schema → `lib` → action →
-page — is the entire app.
 
 ## Commands
 
 ```bash
 npm run dev        # development server
 npm run typecheck  # next typegen && tsc --noEmit
-npm run lint
-npm run build
+npm run lint       # eslint
+npm run build      # production build
 npm run check      # all three — the definition of done
 ```
 
-## Docs
+## What's deliberately out of scope
 
-- **[docs/PREP.md](docs/PREP.md)** — what to do in the 24 days before the theme drops
-- **[docs/SPEC.md](docs/SPEC.md)** — one-page spec template; fill it before coding
-- **[docs/DEMO.md](docs/DEMO.md)** — the 3-minute demo script and failure plan
-- **[docs/COOKBOOK.md](docs/COOKBOOK.md)** — database, auth, deploy, common errors
-- **[AGENTS.md](AGENTS.md)** — the contract for AI assistants working in this repo
+- Income / expense tracking and category budgets
+- Bank integration, payment processing, autopay
+- Multi-user accounts and sharing
 
-## Deliberate choices
+## What's next
 
-- `cacheComponents` is **off**. It is the Next 16 default and it is excellent,
-  but it demands `'use cache'`/Suspense discipline that costs more than it saves
-  over six days. Turn it on after the app works.
-- No component library. Three primitives beat a 40-component dependency when a
-  judge is watching a live demo.
-- `prepare: false` on the Postgres client, because pooled connection strings
-  from Supabase and Neon break without it.
-
-## Deploy
-
-Import the repo in Vercel, add the same env vars, deploy. Then hit
-`/api/health` on the deployed URL and open the site on your phone over mobile
-data — that is the network a judge may use.
+- Record the 60–90 s demo video (see `docs/DEMO.md`)
+- Verify accuracy against the user's real bills
+- Remove the three synthetic sample bills before submission

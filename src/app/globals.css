@@ -4,36 +4,41 @@
  * One palette, defined once. Pages use semantic classes (bg-surface, text-muted,
  * border-line, bg-accent) instead of repeating zinc/blue + dark: variants, so a
  * colour change is a one-line change and dark mode cannot drift.
+ *
+ * The palette is borrowed from the object the product is about: a printed
+ * utility bill. Warm paper, ink, one green stamp, one red stamp. Nothing glows.
  */
 :root {
-  --background: #f7f7f5;
-  --surface: #ffffff;
-  --foreground: #18181b;
-  --muted: #71717a;
-  --line: #e4e4e7;
-  --accent: #047857;
-  --on-accent: #ffffff;
-  --accent-soft: #ecfdf5;
-  --warn: #b45309;
-  --warn-soft: #fffbeb;
-  --danger: #b91c1c;
-  --danger-soft: #fef2f2;
+  --background: #f4f1e8;
+  --surface: #fffdf6;
+  --foreground: #1b1a16;
+  --muted: #6b665a;
+  --line: #d9d2c2;
+  --accent: #14603f;
+  --on-accent: #fbfaf4;
+  --accent-soft: #e5ede3;
+  --warn: #8a5700;
+  --warn-soft: #f6ecd6;
+  --danger: #9e2b21;
+  --danger-soft: #f7e5e0;
+  --rule: rgba(27, 26, 22, 0.055);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #09090b;
-    --surface: #111113;
-    --foreground: #fafafa;
-    --muted: #a1a1aa;
-    --line: #27272a;
-    --accent: #34d399;
-    --on-accent: #052e16;
-    --accent-soft: #052e2b;
-    --warn: #fbbf24;
-    --warn-soft: #2a1f05;
-    --danger: #fca5a5;
-    --danger-soft: #2a0a0a;
+    --background: #12110e;
+    --surface: #1a1915;
+    --foreground: #ece7db;
+    --muted: #a39c8c;
+    --line: #332f27;
+    --accent: #79c79d;
+    --on-accent: #0c2418;
+    --accent-soft: #17251c;
+    --warn: #e0b066;
+    --warn-soft: #2a2113;
+    --danger: #e79288;
+    --danger-soft: #2a1512;
+    --rule: rgba(236, 231, 219, 0.05);
   }
 }
 
@@ -52,6 +57,8 @@
   --color-danger-soft: var(--danger-soft);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", "Book Antiqua",
+    Georgia, serif;
 }
 
 html {
@@ -72,4 +79,30 @@ body {
 /* Long bill labels should wrap rather than force the page sideways on a phone. */
 .break-words-safe {
   overflow-wrap: anywhere;
+}
+
+/*
+ * Ruled paper. Used behind the hero instead of a coloured glow: it is the one
+ * decoration that comes from the subject rather than from a template.
+ */
+.paper-rules {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    var(--rule) 27px,
+    var(--rule) 28px
+  );
+}
+
+/*
+ * Dotted leader between a charge label and its amount, the way a printed bill
+ * lines them up. A plain flex row: label, a dotted rule that eats the spare
+ * width, then the amount.
+ */
+.leader-rule {
+  flex: 1 1 auto;
+  min-width: 1rem;
+  border-bottom: 1px dotted var(--line);
+  transform: translateY(-0.25em);
 }

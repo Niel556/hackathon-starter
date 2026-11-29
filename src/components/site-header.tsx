@@ -12,28 +12,28 @@ export type NavKey = (typeof links)[number]["key"];
 
 export function SiteHeader({ current }: { current?: NavKey }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-14 w-full max-w-4xl items-center justify-between gap-4 px-5">
+    <header className="sticky top-0 z-30 border-b border-line bg-background/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 w-full max-w-4xl items-center justify-between gap-4 px-5">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="group flex shrink-0 items-baseline gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
-          <span className="grid size-7 place-items-center rounded-lg bg-accent text-[13px] font-bold text-on-accent">
-            S
+          <span className="font-display text-2xl leading-none tracking-tight">Settle</span>
+          <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-muted sm:inline">
+            bills, explained
           </span>
-          <span className="text-sm font-semibold tracking-tight">Settle</span>
         </Link>
 
-        <nav className="flex items-center gap-1 text-sm">
+        <nav className="flex items-center gap-4 text-sm">
           {links.map((link) => (
             <Link
               key={link.key}
               href={link.href}
               className={cn(
-                "rounded-lg px-3 py-1.5 transition-colors",
+                "border-b-2 py-1 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors",
                 current === link.key
-                  ? "bg-surface font-medium text-foreground shadow-sm ring-1 ring-line"
-                  : "text-muted hover:text-foreground",
+                  ? "border-accent text-foreground"
+                  : "border-transparent text-muted hover:border-line hover:text-foreground",
               )}
             >
               {link.label}
@@ -41,9 +41,9 @@ export function SiteHeader({ current }: { current?: NavKey }) {
           ))}
           <Link
             href="/bills"
-            className="ml-1 inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent transition-opacity hover:opacity-90"
+            className="inline-flex items-center gap-1.5 rounded-sm border border-accent bg-transparent px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-accent transition-colors hover:bg-accent hover:text-on-accent"
           >
-            <Plus className="size-3.5" aria-hidden />
+            <Plus className="size-3" aria-hidden />
             <span className="hidden sm:inline">Add a bill</span>
             <span className="sm:hidden">Add</span>
           </Link>
