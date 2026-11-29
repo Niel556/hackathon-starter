@@ -1,85 +1,154 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight, ReceiptText } from "lucide-react";
 
+import { ProviderBadge } from "@/components/provider-badge";
+import { SiteHeader } from "@/components/site-header";
 import { getDb } from "@/lib/db";
-import { formatMoney, daysUntil } from "@/lib/bills/insights";
+import { daysUntil, formatMoney } from "@/lib/bills/insights";
 import { listBills } from "@/lib/bills/repo";
 
 import { UploadForm } from "./upload-form";
 
 export const dynamic = "force-dynamic";
 
+export const metadata: Metadata = { title: "Your bills" };
+
+function DueChip({ dueDate }: { dueDate: string | null }) {
+  const days = daysUntil(dueDate);
+
+  if (days === null) {
+    return <span className="text-xs text-muted">No due date</span>;
+  }
+  if (days < 0) {
+    return (
+      <span className="rounded-full bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger">
+        Overdue
+      </span>
+    );
+  }
+  if (days <= 5) {
+    return (
+      <span className="rounded-full bg-warn-soft px-2 py-0.5 text-xs font-medium text-warn">
+        Due in {days}d
+      </span>
+    );
+  }
+  return (
+    <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
+      Due in {days}d
+    </span>
+  );
+}
+
 export default async function BillsPage() {
   const hasDatabase = Boolean(getDb());
   const bills = await listBills();
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-14">
-      <div className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-zinc-500 hover:underline">
-          ← Home
-        </Link>
-        <Link href="/overview" className="text-sm text-zinc-500 hover:underline">
-          Overview →
-        </Link>
-      </div>
+    <>
+      <SiteHeader current="bills" />
 
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Your bills</h1>
-      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-        Add a bill. We read it, explain it, and tell you what to set aside.
-      </p>
-
-      <div className="mt-8">
-        {hasDatabase ? (
-          <UploadForm />
-        ) : (
-          <div className="rounded-xl border border-dashed border-zinc-300 p-6 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
-            <p className="font-medium text-zinc-900 dark:text-zinc-100">
-              Database not configured
-            </p>
-            <p className="mt-2">
-              Add <code>DATABASE_URL</code> to <code>.env.local</code> and run{" "}
-              <code>db/schema.sql</code>. See <code>docs/COOKBOOK.md</code>.
+      <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Your bills</h1>
+            <p className="mt-1 text-sm text-muted">
+              Photograph a bill. Settle reads it, explains it, and tells you what to set
+              aside.
             </p>
           </div>
-        )}
-      </div>
+          {bills.length > 0 ? (
+            <Link
+              href="/overview"
+              className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground"
+            >
+              Monthly overview
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          ) : null}
+        </div>
 
-      {bills.length > 0 ? (
-        <section className="mt-10">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-            Recent
-          </h2>
-          <ul className="mt-3 space-y-2">
-            {bills.map((bill) => {
-              const days = daysUntil(bill.due_date);
-              return (
+        <div className="mt-6">
+          {hasDatabase ? (
+            <UploadForm />
+          ) : (
+            <div className="rounded-xl border border-dashed border-line bg-surface p-6 text-sm">
+              <p className="font-medium">Database not configured</p>
+              <p className="mt-1.5 text-muted">
+                Add <code className="font-mono text-xs">DATABASE_URL</code> to{" "}
+                <code className="font-mono text-xs">.env.local</code> and run{" "}
+                <code className="font-mono text-xs">db/schema.sql</code>. See{" "}
+                <code className="font-mono text-xs">docs/COOKBOOK.md</code>.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {bills.length > 0 ? (
+          <section className="mt-8">
+            <div className="flex items-baseline justify-between">
+              <h2 className="text-xs font-medium uppercase tracking-wider text-muted">
+                Recent bills
+              </h2>
+              <span className="text-xs text-muted">
+                {bills.length} {bills.length === 1 ? "bill" : "bills"}
+              </span>
+            </div>
+
+            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+              {bills.map((bill) => (
                 <li key={bill.id}>
                   <Link
                     href={`/bills/${bill.id}`}
-                    className="flex items-center justify-between rounded-xl border border-zinc-200 p-4 transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600"
+                    className="group flex h-full flex-col rounded-xl border border-line bg-surface p-4 transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-sm"
                   >
-                    <div>
-                      <p className="font-medium">{bill.provider}</p>
-                      <p className="text-xs text-zinc-500">
-                        {bill.period_start ?? "—"} → {bill.period_end ?? "—"}
-                        {days !== null && days >= 0 ? ` · due in ${days}d` : ""}
-                      </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <ProviderBadge provider={bill.provider} />
+                      <DueChip dueDate={bill.due_date} />
                     </div>
-                    <p className="font-semibold tabular-nums">
+
+                    <p className="mt-3 text-2xl font-semibold tabular-nums tracking-tight">
                       {formatMoney(bill.amount_due, bill.currency)}
                     </p>
+
+                    <p className="mt-0.5 text-xs text-muted">
+                      {bill.period_start && bill.period_end
+                        ? `${bill.period_start} → ${bill.period_end}`
+                        : bill.issue_date
+                          ? `Issued ${bill.issue_date}`
+                          : "Billing period not printed"}
+                    </p>
+
+                    <div className="mt-3 flex items-center justify-between border-t border-line pt-2.5">
+                      <span className="text-xs text-muted">
+                        {bill.units_consumed !== null
+                          ? `${bill.units_consumed.toLocaleString()} ${bill.units_label ?? "units"}`
+                          : "View details"}
+                      </span>
+                      <ArrowRight
+                        className="size-3.5 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                        aria-hidden
+                      />
+                    </div>
                   </Link>
                 </li>
-              );
-            })}
-          </ul>
-        </section>
-      ) : (
-        <p className="mt-10 text-sm text-zinc-500">
-          No bills yet. Add your first one above — two bills from the same provider
-          unlock the monthly comparison.
-        </p>
-      )}
-    </main>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <div className="mt-10 flex flex-col items-center rounded-xl border border-dashed border-line px-6 py-12 text-center">
+            <span className="grid size-11 place-items-center rounded-full bg-accent-soft text-accent">
+              <ReceiptText className="size-5" aria-hidden />
+            </span>
+            <p className="mt-3 font-medium">No bills yet</p>
+            <p className="mt-1 max-w-xs text-sm text-muted">
+              Add your first bill above. Two bills from the same provider unlock the
+              month-over-month comparison.
+            </p>
+          </div>
+        )}
+      </main>
+    </>
   );
 }

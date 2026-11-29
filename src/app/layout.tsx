@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -13,8 +13,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Settle",
-  description: "Your bills, explained — in plain language, before they are due.",
+  title: {
+    default: "Settle — your bills, explained",
+    template: "%s · Settle",
+  },
+  description:
+    "Photograph a Pakistani utility bill. Settle explains what you owe, why it changed since last month, and how much to set aside each week.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f7f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -23,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className={`${geistSans.className} min-h-full bg-white text-zinc-900 dark:bg-black dark:text-zinc-50`}>
+      <body className="flex min-h-full flex-col bg-background text-foreground">
         {children}
       </body>
     </html>

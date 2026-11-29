@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { AlertTriangle, Camera, Lock, ScanLine, X } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /**
  * Downscale before upload. A 6 MB phone photo costs ~10 s of model latency and
@@ -33,6 +34,7 @@ export function UploadForm() {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [phase, setPhase] = useState<Phase>("idle");
+  const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleFile(file: File | undefined) {
@@ -90,48 +92,77 @@ export function UploadForm() {
 
       <label
         htmlFor="bill-upload"
-        className={
+        onDragOver={(event) => {
+          event.preventDefault();
+          if (!busy) setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          if (!busy) void handleFile(event.dataTransfer.files?.[0]);
+        }}
+        className={cn(
+          "flex min-h-44 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors",
           busy
-            ? "flex h-40 cursor-wait flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-zinc-300 text-sm text-zinc-500 dark:border-zinc-700"
-            : "flex h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-zinc-300 text-sm text-zinc-600 transition-colors hover:border-blue-500 hover:bg-blue-50/50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-blue-950/20"
-        }
+            ? "cursor-wait border-line bg-surface"
+            : dragging
+              ? "border-accent bg-accent-soft"
+              : "border-line bg-surface hover:border-accent/50 hover:bg-accent-soft/40",
+        )}
       >
         {busy ? (
           <>
-            <span className="size-5 animate-spin rounded-full border-2 border-zinc-300 border-t-blue-600" />
-            <span>
+            <span className="grid size-11 place-items-center rounded-full bg-accent-soft text-accent">
+              <ScanLine className="size-5 animate-pulse" aria-hidden />
+            </span>
+            <span className="font-medium">
               {phase === "reading" ? "Preparing the photo…" : "Reading the bill…"}
             </span>
-            <span className="text-xs text-zinc-400">usually 3–8 seconds</span>
+            <span className="text-xs text-muted">usually 3–8 seconds</span>
+            <span className="mt-1 h-1 w-40 overflow-hidden rounded-full bg-line">
+              <span className="block h-full w-1/2 animate-pulse rounded-full bg-accent" />
+            </span>
           </>
         ) : (
           <>
-            <span className="text-2xl">＋</span>
+            <span className="grid size-11 place-items-center rounded-full bg-accent-soft text-accent">
+              <Camera className="size-5" aria-hidden />
+            </span>
             <span className="font-medium">Add a bill</span>
-            <span className="text-xs text-zinc-400">
+            <span className="text-sm text-muted">
+              Drop a photo here, or tap to take one
+            </span>
+            <span className="text-xs text-muted">
               LESCO · WAPDA · SNGPL · PTCL — photo or screenshot
             </span>
           </>
         )}
       </label>
 
-      {error ? (
-        <div className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
-          {error}
-          <button
-            type="button"
-            onClick={() => setError(null)}
-            className="mt-2 block text-xs underline"
-          >
-            Dismiss
-          </button>
-        </div>
-      ) : null}
+      <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted">
+        <Lock className="size-3" aria-hidden />
+        Your bill is stored only in your own database.
+      </p>
 
-      {busy ? (
-        <Button variant="ghost" className="mt-2 w-full" disabled>
-          Working…
-        </Button>
+      {error ? (
+        <div
+          role="alert"
+          className="mt-3 flex items-start gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3.5 text-sm text-danger"
+        >
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <div className="flex-1">
+            <p>{error}</p>
+            <button
+              type="button"
+              onClick={() => setError(null)}
+              className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium underline underline-offset-2"
+            >
+              <X className="size-3" aria-hidden />
+              Dismiss
+            </button>
+          </div>
+        </div>
       ) : null}
     </div>
   );

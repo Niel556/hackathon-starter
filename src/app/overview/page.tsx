@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight, CalendarRange, ReceiptText } from "lucide-react";
 
+import { ProviderBadge } from "@/components/provider-badge";
+import { SiteHeader } from "@/components/site-header";
 import { formatMoney } from "@/lib/bills/insights";
 import {
   monthLabel,
@@ -11,10 +15,25 @@ import {
 
 export const dynamic = "force-dynamic";
 
+export const metadata: Metadata = { title: "Overview" };
+
 function formatUnits(value: number | null, label: string | null): string | null {
   if (value === null) return null;
   const rounded = value.toLocaleString("en-PK", { maximumFractionDigits: 1 });
   return `${rounded} ${label ?? "units"}`;
+}
+
+function compactMoney(amount: number, currency: string): string {
+  try {
+    return new Intl.NumberFormat("en-PK", {
+      style: "currency",
+      currency,
+      notation: "compact",
+      maximumFractionDigits: 1,
+    }).format(amount);
+  } catch {
+    return formatMoney(amount, currency);
+  }
 }
 
 /** The calendar month before `month` (YYYY-MM), e.g. 2026-01 -> 2025-12. */
@@ -34,12 +53,14 @@ function Change({
   currency: string;
 }) {
   if (Math.abs(amount) < 1) {
-    return <span className="text-zinc-500">same as last month</span>;
+    return <span className="text-muted">same as last month</span>;
   }
 
   const up = amount > 0;
   return (
-    <span className={up ? "text-amber-600" : "text-green-600"}>
+    <span
+      className={up ? "font-medium text-warn" : "font-medium text-accent"}
+    >
       {up ? "↑" : "↓"} {formatMoney(Math.abs(amount), currency)}
       {percent === null ? "" : ` (${Math.abs(percent).toFixed(0)}%)`}
     </span>
@@ -63,22 +84,29 @@ export default async function OverviewPage({
 
   if (months.length === 0) {
     return (
-      <main className="mx-auto w-full max-w-3xl px-6 py-14">
-        <Link href="/" className="text-sm text-zinc-500 hover:underline">
-          ← Home
-        </Link>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight">Your month</h1>
-        <p className="mt-6 rounded-xl border border-dashed border-zinc-300 p-6 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
-          No bills yet. Add one and this page will total your utilities, show your
-          usage, and tell you what changed since last month.
-        </p>
-        <Link
-          href="/bills"
-          className="mt-4 inline-block rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700"
-        >
-          Add a bill
-        </Link>
-      </main>
+      <>
+        <SiteHeader current="overview" />
+        <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-8">
+          <h1 className="text-2xl font-semibold tracking-tight">Your month</h1>
+          <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-line px-6 py-14 text-center">
+            <span className="grid size-11 place-items-center rounded-full bg-accent-soft text-accent">
+              <ReceiptText className="size-5" aria-hidden />
+            </span>
+            <p className="mt-3 font-medium">No bills yet</p>
+            <p className="mt-1 max-w-sm text-sm text-muted">
+              Add a bill and this page will total your utilities, show your usage, and
+              tell you what changed since last month.
+            </p>
+            <Link
+              href="/bills"
+              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90"
+            >
+              Add a bill
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+        </main>
+      </>
     );
   }
 
@@ -104,6 +132,7 @@ export default async function OverviewPage({
   const currency = selected.currency;
   const totalDelta = before ? selected.amount - before.amount : null;
   const totalPercent = before ? percentChange(selected.amount, before.amount) : null;
+  const billTotal = billCount(selected);
 
   const chart = months
     .filter((month) => month.month <= selectedKey)
@@ -115,173 +144,235 @@ export default async function OverviewPage({
     new Set(chart.map((month) => month.month.slice(0, 4))).size > 1;
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-14">
-      <div className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-zinc-500 hover:underline">
-          ← Home
-        </Link>
-        <Link href="/bills" className="text-sm text-zinc-500 hover:underline">
-          Your bills →
-        </Link>
-      </div>
+    <>
+      <SiteHeader current="overview" />
 
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Your month</h1>
-      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-        {selected.label} · {selected.providers.length}{" "}
-        {selected.providers.length === 1 ? "utility" : "utilities"}
-      </p>
+      <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Your month</h1>
+            <p className="mt-1 text-sm text-muted">
+              {selected.label} · {selected.providers.length}{" "}
+              {selected.providers.length === 1 ? "utility" : "utilities"}
+            </p>
+          </div>
+          <Link
+            href="/bills"
+            className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-foreground"
+          >
+            All bills
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
 
-      {months.length > 1 ? (
-        <nav className="mt-5 flex flex-wrap gap-2">
-          {months.map((month) => (
-            <Link
-              key={month.month}
-              href={`/overview?month=${month.month}`}
-              className={
-                month.month === selectedKey
-                  ? "rounded-full bg-zinc-900 px-3 py-1 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
-                  : "rounded-full border border-zinc-300 px-3 py-1 text-xs text-zinc-600 transition-colors hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-zinc-500"
-              }
-            >
-              {month.label}
-            </Link>
-          ))}
-        </nav>
-      ) : null}
+        {months.length > 1 ? (
+          <nav
+            className="-mx-5 mt-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-label="Choose a month"
+          >
+            {months.map((month) => (
+              <Link
+                key={month.month}
+                href={`/overview?month=${month.month}`}
+                aria-current={month.month === selectedKey ? "page" : undefined}
+                className={
+                  month.month === selectedKey
+                    ? "shrink-0 rounded-full bg-foreground px-3.5 py-1.5 text-xs font-medium text-background"
+                    : "shrink-0 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs text-muted transition-colors hover:border-accent/40 hover:text-foreground"
+                }
+              >
+                {month.label}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
 
-      <section className="mt-8 rounded-xl border border-zinc-200 p-6 dark:border-zinc-800">
-        <p className="text-xs uppercase tracking-wider text-zinc-500">
-          Total across all utilities
-        </p>
-        <p className="mt-1 text-4xl font-semibold tabular-nums">
-          {formatMoney(selected.amount, currency)}
-        </p>
-        {before ? (
-          <p className="mt-2 text-sm">
-            <Change amount={totalDelta ?? 0} percent={totalPercent} currency={currency} />{" "}
-            <span className="text-zinc-500">vs {before.label}</span>
-          </p>
-        ) : months.length > 1 ? (
-          <p className="mt-2 text-sm text-zinc-500">
-            No {monthLabel(beforeKey)} bills on record, so there is nothing to compare
-            against.
-          </p>
-        ) : (
-          <p className="mt-2 text-sm text-zinc-500">
-            First month on record — add last month&apos;s bills to see the change.
-          </p>
-        )}
-      </section>
+        <section className="mt-6 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl border border-line bg-surface p-5 sm:col-span-2">
+            <p className="text-xs uppercase tracking-wider text-muted">
+              Total across all utilities
+            </p>
+            <p className="mt-1 text-4xl font-semibold tabular-nums tracking-tight">
+              {formatMoney(selected.amount, currency)}
+            </p>
+            {before ? (
+              <p className="mt-1.5 text-sm text-muted">
+                <Change
+                  amount={totalDelta ?? 0}
+                  percent={totalPercent}
+                  currency={currency}
+                />{" "}
+                <span>vs {before.label}</span>
+              </p>
+            ) : months.length > 1 ? (
+              <p className="mt-1.5 text-sm text-muted">
+                No {monthLabel(beforeKey)} bills on record, so there is nothing to compare
+                against.
+              </p>
+            ) : (
+              <p className="mt-1.5 text-sm text-muted">
+                First month on record — add last month&apos;s bills to see the change.
+              </p>
+            )}
+          </div>
 
-      <section className="mt-8">
-        <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-          Where it went
-        </h2>
-        <ul className="mt-3 divide-y divide-zinc-200 dark:divide-zinc-800">
-          {selected.providers.map((entry) => {
-            const prior = providerIn(before, entry.provider);
-            const amountDelta = prior ? entry.amount - prior.amount : null;
-            const amountPercent = prior ? percentChange(entry.amount, prior.amount) : null;
-            const share =
-              selected.amount > 0 ? Math.round((entry.amount / selected.amount) * 100) : 0;
-
-            const units = formatUnits(entry.units, entry.unitsLabel);
-            const priorUnits = prior?.units ?? null;
-            const unitsDelta =
-              entry.units !== null && priorUnits !== null ? entry.units - priorUnits : null;
-            const unitsPercent =
-              entry.units !== null && priorUnits !== null
-                ? percentChange(entry.units, priorUnits)
-                : null;
-
-            return (
-              <li key={entry.provider} className="py-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div>
-                    <p className="font-medium">{entry.provider}</p>
-                    <p className="text-xs text-zinc-500">
-                      {entry.bills} {entry.bills === 1 ? "bill" : "bills"} · {share}% of the
-                      total
-                      {units ? ` · ${units}` : ""}
-                    </p>
-                  </div>
-                  <p className="font-semibold tabular-nums">
-                    {formatMoney(entry.amount, currency)}
-                  </p>
-                </div>
-                <p className="mt-1 text-xs text-zinc-500">
-                  {amountDelta === null ? (
-                    before
-                      ? `No ${entry.provider} bill in ${before.label}`
-                      : `No earlier ${entry.provider} bill to compare`
-                  ) : (
-                    <>
-                      <Change
-                        amount={amountDelta}
-                        percent={amountPercent}
-                        currency={currency}
-                      />{" "}
-                      vs {before?.label}
-                    </>
-                  )}
-                  {unitsDelta !== null && Math.abs(unitsDelta) >= 0.01 ? (
-                    <>
-                      {" · usage "}
-                      {unitsDelta > 0 ? "up" : "down"}{" "}
-                      {Math.abs(unitsPercent ?? 0).toFixed(0)}%
-                    </>
-                  ) : null}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      {chart.length > 1 ? (
-        <section className="mt-8">
-          <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-            Monthly totals
-          </h2>
-          <div className="mt-4 flex h-40 items-end gap-2">
-            {chart.map((month) => {
-              const height = Math.max(4, (month.amount / chartMax) * 100);
-              const isSelected = month.month === selectedKey;
-              return (
-                <div key={month.month} className="flex flex-1 flex-col items-center gap-2">
-                  <div
-                    className={
-                      isSelected
-                        ? "w-full rounded-t bg-blue-600"
-                        : "w-full rounded-t bg-zinc-300 dark:bg-zinc-700"
-                    }
-                    style={{ height: `${height}%` }}
-                    title={`${month.label}: ${formatMoney(month.amount, currency)}`}
-                  />
-                  <span className="text-[10px] text-zinc-500">
-                    {month.label.slice(0, 3)}
-                    {chartSpansYears ? ` ${month.month.slice(2, 4)}` : ""}
-                  </span>
-                </div>
-              );
-            })}
+          <div className="rounded-2xl border border-line bg-surface p-5">
+            <p className="text-xs uppercase tracking-wider text-muted">Bills this month</p>
+            <p className="mt-1 text-4xl font-semibold tabular-nums tracking-tight">
+              {billTotal}
+            </p>
+            <p className="mt-1.5 text-sm text-muted">
+              from {selected.providers.length}{" "}
+              {selected.providers.length === 1 ? "utility" : "utilities"}
+            </p>
           </div>
         </section>
-      ) : null}
 
-      <section className="mt-10 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-        <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-          All time
-        </h2>
-        <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">
-          <span className="font-semibold">{formatMoney(all.total, all.currency)}</span> across{" "}
-          {all.bills} {all.bills === 1 ? "bill" : "bills"} from {all.providers}{" "}
-          {all.providers === 1 ? "utility" : "utilities"}
-          {all.firstMonth && all.lastMonth
-            ? ` · ${monthLabel(all.firstMonth)} → ${monthLabel(all.lastMonth)}`
-            : ""}
-        </p>
-      </section>
-    </main>
+        <section className="mt-8">
+          <h2 className="text-xs font-medium uppercase tracking-wider text-muted">
+            Where it went
+          </h2>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+            {selected.providers.map((entry) => {
+              const prior = providerIn(before, entry.provider);
+              const amountDelta = prior ? entry.amount - prior.amount : null;
+              const amountPercent = prior
+                ? percentChange(entry.amount, prior.amount)
+                : null;
+              const share =
+                selected.amount > 0
+                  ? Math.round((entry.amount / selected.amount) * 100)
+                  : 0;
+
+              const units = formatUnits(entry.units, entry.unitsLabel);
+              const priorUnits = prior?.units ?? null;
+              const unitsDelta =
+                entry.units !== null && priorUnits !== null
+                  ? entry.units - priorUnits
+                  : null;
+              const unitsPercent =
+                entry.units !== null && priorUnits !== null
+                  ? percentChange(entry.units, priorUnits)
+                  : null;
+
+              return (
+                <li key={entry.provider} className="rounded-xl border border-line bg-surface p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <ProviderBadge provider={entry.provider} />
+                    <span className="text-xs tabular-nums text-muted">{share}%</span>
+                  </div>
+
+                  <p className="mt-3 text-2xl font-semibold tabular-nums tracking-tight">
+                    {formatMoney(entry.amount, currency)}
+                  </p>
+
+                  <div
+                    className="mt-2 h-1.5 overflow-hidden rounded-full bg-line"
+                    role="presentation"
+                  >
+                    <div
+                      className="h-full rounded-full bg-accent"
+                      style={{ width: `${Math.max(share, 2)}%` }}
+                    />
+                  </div>
+
+                  <p className="mt-2.5 text-xs text-muted">
+                    {units ? `${units} · ` : ""}
+                    {amountDelta === null ? (
+                      before
+                        ? `No ${entry.provider} bill in ${before.label}`
+                        : `No earlier ${entry.provider} bill to compare`
+                    ) : (
+                      <>
+                        <Change
+                          amount={amountDelta}
+                          percent={amountPercent}
+                          currency={currency}
+                        />{" "}
+                        vs {before?.label}
+                      </>
+                    )}
+                    {unitsDelta !== null && Math.abs(unitsDelta) >= 0.01 ? (
+                      <>
+                        {" · usage "}
+                        {unitsDelta > 0 ? "up" : "down"}{" "}
+                        {Math.abs(unitsPercent ?? 0).toFixed(0)}%
+                      </>
+                    ) : null}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        {chart.length > 1 ? (
+          <section className="mt-8 rounded-2xl border border-line bg-surface p-5">
+            <div className="flex items-baseline justify-between">
+              <h2 className="text-xs font-medium uppercase tracking-wider text-muted">
+                Monthly totals
+              </h2>
+              <span className="text-xs text-muted">last {chart.length} months</span>
+            </div>
+            <div className="mt-6 flex items-end gap-2 sm:gap-3">
+              {chart.map((month) => {
+                const height = Math.max(4, (month.amount / chartMax) * 100);
+                const isSelected = month.month === selectedKey;
+                return (
+                  <div
+                    key={month.month}
+                    className="flex flex-1 flex-col items-center gap-1.5"
+                    title={`${month.label}: ${formatMoney(month.amount, currency)}`}
+                  >
+                    <span className="text-[9px] tabular-nums text-muted sm:text-[10px]">
+                      {compactMoney(month.amount, currency)}
+                    </span>
+                    {/* The track needs a definite height, otherwise a percentage
+                        bar inside it collapses to nothing. */}
+                    <div className="mx-auto flex h-32 w-full max-w-12 items-end">
+                      <div
+                        className={
+                          isSelected
+                            ? "w-full rounded-t bg-accent"
+                            : "w-full rounded-t bg-line"
+                        }
+                        style={{ height: `${height}%` }}
+                      />
+                    </div>
+                    <span className="text-[10px] text-muted">
+                      {month.label.slice(0, 3)}
+                      {chartSpansYears ? ` ${month.month.slice(2, 4)}` : ""}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
+
+        <section className="mt-8 rounded-2xl border border-line bg-surface p-5">
+          <div className="flex items-start gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
+              <CalendarRange className="size-4" aria-hidden />
+            </span>
+            <div>
+              <h2 className="text-xs font-medium uppercase tracking-wider text-muted">
+                All time
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                <span className="font-semibold text-foreground">
+                  {formatMoney(all.total, all.currency)}
+                </span>{" "}
+                across {all.bills} {all.bills === 1 ? "bill" : "bills"} from {all.providers}{" "}
+                {all.providers === 1 ? "utility" : "utilities"}
+                {all.firstMonth && all.lastMonth
+                  ? ` · ${monthLabel(all.firstMonth)} → ${monthLabel(all.lastMonth)}`
+                  : ""}
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </>
   );
 }

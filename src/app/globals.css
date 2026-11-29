@@ -1,26 +1,75 @@
 @import "tailwindcss";
 
+/*
+ * One palette, defined once. Pages use semantic classes (bg-surface, text-muted,
+ * border-line, bg-accent) instead of repeating zinc/blue + dark: variants, so a
+ * colour change is a one-line change and dark mode cannot drift.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --background: #f7f7f5;
+  --surface: #ffffff;
+  --foreground: #18181b;
+  --muted: #71717a;
+  --line: #e4e4e7;
+  --accent: #047857;
+  --on-accent: #ffffff;
+  --accent-soft: #ecfdf5;
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #09090b;
+    --surface: #111113;
+    --foreground: #fafafa;
+    --muted: #a1a1aa;
+    --line: #27272a;
+    --accent: #34d399;
+    --on-accent: #052e16;
+    --accent-soft: #052e2b;
+    --warn: #fbbf24;
+    --warn-soft: #2a1f05;
+    --danger: #fca5a5;
+    --danger-soft: #2a0a0a;
   }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Long bill labels should wrap rather than force the page sideways on a phone. */
+.break-words-safe {
+  overflow-wrap: anywhere;
 }
