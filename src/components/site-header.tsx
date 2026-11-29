@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -47,6 +48,8 @@ export function SiteHeader({ current }: { current?: NavKey }) {
             <span className="hidden sm:inline">Add a bill</span>
             <span className="sm:hidden">Add</span>
           </Link>
+
+          <ThemeToggle />
         </nav>
       </div>
     </header>

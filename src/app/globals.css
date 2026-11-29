@@ -4,9 +4,13 @@
  * One palette, defined once. Pages use semantic classes (bg-surface, text-muted,
  * border-line, bg-accent) instead of repeating zinc/blue + dark: variants, so a
  * colour change is a one-line change and dark mode cannot drift.
- *
+
  * The palette is borrowed from the object the product is about: a printed
  * utility bill. Warm paper, ink, one green stamp, one red stamp. Nothing glows.
+ *
+ * The theme is driven by `data-theme` on <html> (set by the header toggle, with
+ * the OS preference as the default) and keeps the media-query fallback for when
+ * no explicit choice has been made yet.
  */
 :root {
   --background: #f4f1e8;
@@ -22,10 +26,28 @@
   --danger: #9e2b21;
   --danger-soft: #f7e5e0;
   --rule: rgba(27, 26, 22, 0.055);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --background: #12110e;
+  --surface: #1a1915;
+  --foreground: #ece7db;
+  --muted: #a39c8c;
+  --line: #332f27;
+  --accent: #79c79d;
+  --on-accent: #0c2418;
+  --accent-soft: #17251c;
+  --warn: #e0b066;
+  --warn-soft: #2a2113;
+  --danger: #e79288;
+  --danger-soft: #2a1512;
+  --rule: rgba(236, 231, 219, 0.05);
+  color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --background: #12110e;
     --surface: #1a1915;
     --foreground: #ece7db;
@@ -39,6 +61,7 @@
     --danger: #e79288;
     --danger-soft: #2a1512;
     --rule: rgba(236, 231, 219, 0.05);
+    color-scheme: dark;
   }
 }
 
