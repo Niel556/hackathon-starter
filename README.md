@@ -7,29 +7,28 @@ should worry.**
 
 ## The problem
 
-A utility bill lands — LESCO, WAPDA, SNGPL, PTCL, call them what you will. The
-number is different from last month, but nobody explains *why*, and nobody helps
+A utility bill lands like LESCO, WAPDA, SNGPL, PTCL, call them what you will. The
+number is different from last month, but nobody explains *why?*, and nobody helps
 you decide what to set aside before the due date arrives. So the amount shows up
 as a surprise, people pay it resentfully, and the anxiety isn't "I can't read
-the bill" — it's "I don't know what changed, and I don't know if I'll have the
+the bill" it's "I don't know what changed, and I don't know if I'll have the
 money when it's due."
 
 ## The product
 
 Settle is deliberately a **bill-reading and bill-comparison** app, not a budgeting
 app.
+Simply:
 
-1. **Photograph it.** A phone photo of any of the four Pakistani providers is
-   enough.
-2. **Read it.** The bill is turned into structured fields — amount due, due date,
-   billing period, units used, unit rate, fixed charges, taxes, arrears — with a
+1. **Photograph it.** use your phone to take a picture of your Pakistani utility bill.
+ 
+3. **Read it.** The bill is turned into structured fields with amount due, due date,
+   billing period, units used, unit rate, fixed charges, taxes, arrears plus a
    confidence score attached.
-3. **Explain it.** Plain language about what the bill is asking for.
-4. **Compare.** Add last month's bill. The "why it changed" section is *arithmetic*
-   over stored numbers, so it can never hallucinate.
-
-The last step is the product. Two bills from the same provider unlock the
-month-over-month view.
+   
+5. **Explain it.** the utility bill is broken down into bit size simple words and stats.
+   
+7. **Compare.** store bills of multiple months and get comparisons on what you used more or less in the current month
 
 ## Screenshot
 
