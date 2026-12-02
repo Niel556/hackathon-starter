@@ -37,6 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# internal AI handoff notes (kept locally, not shown to judges)
+/HANDOFF.md
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
