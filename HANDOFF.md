@@ -153,7 +153,8 @@ empty states verified; `npm run check` green; deploy to Vercel completed and ver
 **Done in this session:** removed the unused starter slice (`dashboard/`, `ai-demo/`,
 `api/ai/`, `lib/notes.ts`, `components/ui/*`, the `notes` table, and the stale
 `COOKBOOK.md`/`PREP.md`). The dev-only `/api/dev/extract` tuning endpoint stays —
-it is 404 in production.
+it is 404 in production. `npm run check` green, pushed, deployed, and verified on
+production (`/`, `/bills`, `/overview` 200; removed routes 404).
 
 **Next, in priority order:**
 1. Demo video (60–90 s) — `docs/DEMO.md` rewritten, ready to record.
