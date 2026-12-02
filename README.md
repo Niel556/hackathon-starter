@@ -64,11 +64,12 @@ cp .env.example .env.local   # optional — fill in DATABASE_URL + AI key to use
 npm run dev
 ```
 
-Then start the local database and check the stack:
+Then start the local database and create the tables once:
 
 ```bash
 podman start settle-pg
-npm run dev        # http://localhost:3000
+node scripts/apply-schema.mjs   # reads DATABASE_URL
+npm run dev                     # http://localhost:3000
 ```
 
 Verify the deployment shape before judging:

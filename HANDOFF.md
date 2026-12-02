@@ -52,7 +52,7 @@ Secrets live in `.env.local` and Vercel env vars — never in this file.
 - Postgres via `postgres` (postgres.js)
 - Zod **4** for validation
 - `lucide-react` for icons
-- No component library; `src/components/ui/*` are hand-written primitives
+- No component library; components are hand-written
 
 ```bash
 npm run dev        # local server on :3000
@@ -89,8 +89,7 @@ src/lib/
 src/components/
   site-header.tsx              wordmark + nav + Add-a-bill + ThemeToggle
   provider-badge.tsx           provider chip
-  theme-toggle.tsx             NEW: manual dark/light toggle (state-free, CSS icons)
-  ui/{button,card,input}.tsx   starter leftovers, tokens-ish
+  theme-toggle.tsx             manual dark/light toggle (state-free, CSS icons)
 db/schema.sql, scripts/, samples/, docs/
 ```
 
@@ -148,14 +147,19 @@ db/schema.sql, scripts/, samples/, docs/
 
 ## 11. Done / next (current priorities)
 
-**Done this session:** design pass; dark/light toggle + CSS icons; hydration-error fix;
+**Done in earlier sessions:** design pass; dark/light toggle + CSS icons; hydration-error fix;
 empty states verified; `npm run check` green; deploy to Vercel completed and verified live.
+
+**Done in this session:** removed the unused starter slice (`dashboard/`, `ai-demo/`,
+`api/ai/`, `lib/notes.ts`, `components/ui/*`, the `notes` table, and the stale
+`COOKBOOK.md`/`PREP.md`). The dev-only `/api/dev/extract` tuning endpoint stays —
+it is 404 in production.
 
 **Next, in priority order:**
 1. Demo video (60–90 s) — `docs/DEMO.md` rewritten, ready to record.
 2. Verify real-bill accuracy — user uploads 2–3 real bills.
 3. Delete the 3 synthetic bills from **production** (local already done).
-4. Optional: GitHub → Vercel push-to-deploy; delete `dashboard/`, `ai-demo/`, etc.
+4. Optional: GitHub → Vercel push-to-deploy; push the pending commits and redeploy.
 
 ## 12. Environment gotchas (recap)
 

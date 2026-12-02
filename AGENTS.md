@@ -28,7 +28,7 @@ config degrades to a visible notice instead of a crash.
 - Tailwind CSS v4 (CSS-first config in `src/app/globals.css`, no tailwind.config)
 - Postgres via `postgres` (postgres.js) — `src/lib/db.ts`
 - Zod for input validation
-- No component library yet; `src/components/ui/*` are hand-written primitives
+- No component library yet; components are hand-written
 
 ## Commands — the only ones that count
 
@@ -52,7 +52,6 @@ src/app/                  routes (App Router)
   api/bills/route.ts      POST image -> extract -> store -> { id }
   api/bills/[id]/image    streams the stored original back
   api/health/route.ts     deploy smoke test
-  dashboard/              leftover starter slice (notes) — delete when unused
 src/lib/bills/
   types.ts                Extraction / Bill contracts
   schema.ts               loose Zod shape for model output
@@ -80,8 +79,9 @@ scripts/list-models.mjs   which model ids does this key actually have?
 
 1. **Server Components by default.** Add `"use client"` only for state, effects,
    event handlers, or browser APIs — and push it to the smallest leaf possible.
-2. **Server Actions validate with Zod and check authorization themselves.**
-   They are public POST endpoints. See `src/app/dashboard/actions.ts`.
+2. **Server Actions, if you add one, must validate with Zod and check
+   authorization themselves** — they are public POST endpoints. Input from the
+   browser today goes through `src/app/api/bills/route.ts`.
 3. **Data access lives in `src/lib/*.ts`,** not inline in pages, so the same
    function works from components, actions, and route handlers.
 4. **All env access goes through `src/lib/env.ts`.** Never read `process.env`
@@ -89,7 +89,7 @@ scripts/list-models.mjs   which model ids does this key actually have?
 5. **Pages that read the database per-request need `export const dynamic =
    "force-dynamic"`,** or Next prerenders them at build time and data looks
    frozen in production while working in dev.
-6. **Errors are values in actions** (`{ ok, message }`), not thrown exceptions,
+6. **Errors are values** (`{ error }` in route handlers), not thrown exceptions,
    so the UI can show them.
 
 ## Next.js 16 specifics (verified against bundled docs, not memory)

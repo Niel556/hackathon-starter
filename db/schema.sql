@@ -49,11 +49,3 @@ create index if not exists bills_provider_period_idx
   on bills (provider, period_end desc nulls last);
 
 create index if not exists bill_lines_bill_idx on bill_lines (bill_id);
-
--- Kept from the starter scaffold; harmless, delete when you no longer need the
--- /dashboard reference page.
-create table if not exists notes (
-  id         bigint generated always as identity primary key,
-  body       text        not null,
-  created_at timestamptz not null default now()
-);

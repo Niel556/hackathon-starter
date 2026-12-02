@@ -8,8 +8,14 @@
  * twice is safe. Useful when there is no psql on the machine — which is the
  * normal case on a fresh laptop or a CI runner.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import postgres from "postgres";
+
+// Works from the repo root without exporting anything by hand.
+if (!process.env.DATABASE_URL) {
+  if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+  else if (existsSync(".env")) process.loadEnvFile(".env");
+}
 
 const url = process.env.DATABASE_URL;
 if (!url) {

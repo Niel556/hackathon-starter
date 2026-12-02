@@ -83,7 +83,7 @@ export default async function BillsPage() {
                 Add <code className="font-mono text-xs">DATABASE_URL</code> to{" "}
                 <code className="font-mono text-xs">.env.local</code> and run{" "}
                 <code className="font-mono text-xs">db/schema.sql</code>. See{" "}
-                <code className="font-mono text-xs">docs/COOKBOOK.md</code>.
+                <code className="font-mono text-xs">README.md</code>.
               </p>
             </div>
           )}
