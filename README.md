@@ -1,7 +1,6 @@
 # Settle
 
-**Photograph a Pakistani utility bill. Find out what it means — and whether you
-should worry.**
+**Photograph a Pakistani utility bill. Find out what it means — and keep track of your utilities.**
 
 > Your bills, *explained.*
 
@@ -37,8 +36,8 @@ Simply:
 ## Live demo
 
 - **https://settle-iota-umber.vercel.app**
-- Health check: <https://settle-iota-umber.vercel.app/api/health> →
-  `{"configured":{"database":true,"ai":true}}`
+
+ 
 
 ## How it works
 
@@ -87,14 +86,3 @@ npm run build      # production build
 npm run check      # all three — the definition of done
 ```
 
-## What's deliberately out of scope
-
-- Income / expense tracking and category budgets
-- Bank integration, payment processing, autopay
-- Multi-user accounts and sharing
-
-## What's next
-
-- Record the 60–90 s demo video (see `docs/DEMO.md`)
-- Verify accuracy against the user's real bills
-- Remove the three synthetic sample bills before submission
